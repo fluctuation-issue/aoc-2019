@@ -4,7 +4,7 @@ version = 3
 
 [[package]]
 name = "aoc-utils"
-version = "0.1.0"
+version = "0.2.0"
 
 [[package]]
 name = "combinatorics"
@@ -67,6 +67,14 @@ name = "day-08"
 version = "0.1.0"
 dependencies = [
  "aoc-utils",
+]
+
+[[package]]
+name = "day-09"
+version = "0.1.0"
+dependencies = [
+ "aoc-utils",
+ "intcode-computer",
 ]
 
 [[package]]

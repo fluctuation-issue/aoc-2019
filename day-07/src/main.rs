@@ -10,10 +10,10 @@ fn main() -> aoc_utils::Result {
 			if component.is_empty() {
 				None
 			} else {
-				Some(component.parse::<i32>())
+				Some(component.parse::<i64>())
 			}
 		})
-		.collect::<Result<Vec<i32>, std::num::ParseIntError>>()?;
+		.collect::<Result<Vec<i64>, std::num::ParseIntError>>()?;
 	let largest_output_signal = find_largest_output_signal(&program);
 	println!(
 		"largest output signal sent to thrusters: \x1b[34m{}\x1b[0m",

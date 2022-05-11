@@ -7,45 +7,70 @@ enum Instruction {
 	JumpIfFalse,
 	LessThan,
 	Equals,
+	AdjustRelativeBase,
 	Halt,
 }
 
 enum ParameterMode {
 	Immediate,
 	Position,
+	Relative,
 }
 
 impl Instruction {
 	fn parameters_count(&self) -> usize {
 		match self {
-			Self::Add => 3,
-			Self::Multiply => 3,
-			Self::ReadInput => 1,
-			Self::WriteOutput => 1,
 			Self::Halt => 0,
-			Self::JumpIfTrue => 2,
-			Self::JumpIfFalse => 2,
-			Self::LessThan => 3,
-			Self::Equals => 3,
+			Self::ReadInput | Self::WriteOutput | Self::AdjustRelativeBase => 1,
+			Self::JumpIfTrue | Self::JumpIfFalse => 2,
+			Self::Add | Self::Multiply | Self::LessThan | Self::Equals => 3,
 		}
 	}
 }
 
 pub trait ComputerOutput {
-	fn output(&mut self, value: i32);
+	fn output(&mut self, value: i64);
 }
 
-pub struct Computer<I: std::iter::Iterator<Item = i32>, O: ComputerOutput> {
-	program: Vec<i32>,
+pub struct StackOutput {
+	outputs: Vec<i64>,
+}
+
+impl ComputerOutput for StackOutput {
+	fn output(&mut self, value: i64) {
+		self.outputs.push(value);
+	}
+}
+
+impl Default for StackOutput {
+	fn default() -> Self {
+		Self::new()
+	}
+}
+
+impl StackOutput {
+	pub fn new() -> Self {
+		Self { outputs: vec![] }
+	}
+
+	pub fn get_outputs(&self) -> &Vec<i64> {
+		&self.outputs
+	}
+}
+
+pub struct Computer<I: std::iter::Iterator<Item = i64>, O: ComputerOutput> {
+	program: Vec<i64>,
+	relative_base: i64,
 	instruction_pointer: usize,
 	input: I,
 	output: O,
 }
 
-impl<I: std::iter::Iterator<Item = i32>, O: ComputerOutput> Computer<I, O> {
-	pub fn new(program: &[i32], input: I, output: O) -> Self {
+impl<I: std::iter::Iterator<Item = i64>, O: ComputerOutput> Computer<I, O> {
+	pub fn new(program: &[i64], input: I, output: O) -> Self {
 		Self {
 			program: program.iter().copied().collect(),
+			relative_base: 0,
 			instruction_pointer: 0,
 			input,
 			output,
@@ -90,6 +115,7 @@ impl<I: std::iter::Iterator<Item = i32>, O: ComputerOutput> Computer<I, O> {
 			6 => Instruction::JumpIfFalse,
 			7 => Instruction::LessThan,
 			8 => Instruction::Equals,
+			9 => Instruction::AdjustRelativeBase,
 			_ => panic!("something went wrong"),
 		};
 		let mut parameter_modes_int = current_instruction / 100;
@@ -100,6 +126,7 @@ impl<I: std::iter::Iterator<Item = i32>, O: ComputerOutput> Computer<I, O> {
 				match mode {
 					0 => ParameterMode::Position,
 					1 => ParameterMode::Immediate,
+					2 => ParameterMode::Relative,
 					_ => panic!("invalid parameter mode"),
 				}
 			})
@@ -107,17 +134,28 @@ impl<I: std::iter::Iterator<Item = i32>, O: ComputerOutput> Computer<I, O> {
 		(instruction, parameter_modes)
 	}
 
-	fn read_value_at_address(&self, address: usize) -> i32 {
+	fn read_value_at_address(&mut self, address: usize) -> i64 {
+		if address + 1 > self.program.len() {
+			self.expand_memory(address + 1);
+		}
 		self.program[address]
 	}
 
-	fn read_parameter(&self, parameter_modes: &[ParameterMode], parameter_index: usize) -> i32 {
+	fn expand_memory(&mut self, size: usize) {
+		self.program.resize(size, 0);
+	}
+
+	fn read_parameter(&mut self, parameter_modes: &[ParameterMode], parameter_index: usize) -> i64 {
 		match parameter_modes[parameter_index] {
 			ParameterMode::Immediate => {
 				self.program[self.instruction_pointer + parameter_index + 1]
 			}
 			ParameterMode::Position => self.read_value_at_address(
 				self.program[self.instruction_pointer + parameter_index + 1] as usize,
+			),
+			ParameterMode::Relative => self.read_value_at_address(
+				(self.relative_base + self.program[self.instruction_pointer + parameter_index + 1])
+					as usize,
 			),
 		}
 	}
@@ -126,14 +164,22 @@ impl<I: std::iter::Iterator<Item = i32>, O: ComputerOutput> Computer<I, O> {
 		&mut self,
 		parameter_modes: &[ParameterMode],
 		parameter_index: usize,
-		value: i32,
+		value: i64,
 	) {
-		assert!(matches!(
-			parameter_modes[parameter_index],
-			ParameterMode::Position
-		));
-		let address = self.program[self.instruction_pointer + parameter_index + 1];
-		self.program[address as usize] = value;
+		let address = match parameter_modes[parameter_index] {
+			ParameterMode::Position => {
+				self.program[self.instruction_pointer + parameter_index + 1] as usize
+			}
+			ParameterMode::Relative => {
+				(self.program[self.instruction_pointer + parameter_index + 1] + self.relative_base)
+					as usize
+			}
+			_ => panic!("unsupported parameter mode"),
+		};
+		if address + 1 > self.program.len() {
+			self.expand_memory(address + 1);
+		}
+		self.program[address] = value;
 	}
 
 	fn execute_insruction(
@@ -144,21 +190,15 @@ impl<I: std::iter::Iterator<Item = i32>, O: ComputerOutput> Computer<I, O> {
 		match instruction {
 			Instruction::Halt => Some(self.program.len()),
 			Instruction::Add => {
-				self.write_value_at_address(
-					parameter_modes,
-					2,
-					self.read_parameter(parameter_modes, 0)
-						+ self.read_parameter(parameter_modes, 1),
-				);
+				let a = self.read_parameter(parameter_modes, 0);
+				let b = self.read_parameter(parameter_modes, 1);
+				self.write_value_at_address(parameter_modes, 2, a + b);
 				None
 			}
 			Instruction::Multiply => {
-				self.write_value_at_address(
-					parameter_modes,
-					2,
-					self.read_parameter(parameter_modes, 0)
-						* self.read_parameter(parameter_modes, 1),
-				);
+				let a = self.read_parameter(parameter_modes, 0);
+				let b = self.read_parameter(parameter_modes, 1);
+				self.write_value_at_address(parameter_modes, 2, a * b);
 				None
 			}
 			Instruction::ReadInput => {
@@ -172,31 +212,15 @@ impl<I: std::iter::Iterator<Item = i32>, O: ComputerOutput> Computer<I, O> {
 				None
 			}
 			Instruction::LessThan => {
-				self.write_value_at_address(
-					parameter_modes,
-					2,
-					if self.read_parameter(parameter_modes, 0)
-						< self.read_parameter(parameter_modes, 1)
-					{
-						1
-					} else {
-						0
-					},
-				);
+				let a = self.read_parameter(parameter_modes, 0);
+				let b = self.read_parameter(parameter_modes, 1);
+				self.write_value_at_address(parameter_modes, 2, if a < b { 1 } else { 0 });
 				None
 			}
 			Instruction::Equals => {
-				self.write_value_at_address(
-					parameter_modes,
-					2,
-					if self.read_parameter(parameter_modes, 0)
-						== self.read_parameter(parameter_modes, 1)
-					{
-						1
-					} else {
-						0
-					},
-				);
+				let a = self.read_parameter(parameter_modes, 0);
+				let b = self.read_parameter(parameter_modes, 1);
+				self.write_value_at_address(parameter_modes, 2, if a == b { 1 } else { 0 });
 				None
 			}
 			Instruction::JumpIfTrue => {
@@ -212,6 +236,10 @@ impl<I: std::iter::Iterator<Item = i32>, O: ComputerOutput> Computer<I, O> {
 				} else {
 					None
 				}
+			}
+			Instruction::AdjustRelativeBase => {
+				self.relative_base += self.read_parameter(parameter_modes, 0);
+				None
 			}
 		}
 	}

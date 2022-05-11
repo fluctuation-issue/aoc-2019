@@ -1,11 +1,11 @@
 use intcode_computer::{Computer, ComputerOutput};
 
 struct LastOutputValue {
-	value: i32,
+	value: i64,
 }
 
 impl ComputerOutput for LastOutputValue {
-	fn output(&mut self, value: i32) {
+	fn output(&mut self, value: i64) {
 		self.value = value;
 	}
 }
@@ -20,10 +20,10 @@ fn main() -> aoc_utils::Result {
 			if component.is_empty() {
 				None
 			} else {
-				Some(component.parse::<i32>())
+				Some(component.parse::<i64>())
 			}
 		})
-		.collect::<Result<Vec<i32>, std::num::ParseIntError>>()?;
+		.collect::<Result<Vec<i64>, std::num::ParseIntError>>()?;
 	let last_output_value = LastOutputValue { value: 0 };
 	let mut computer = Computer::new(&program, std::iter::repeat(1), last_output_value);
 	computer.execute();

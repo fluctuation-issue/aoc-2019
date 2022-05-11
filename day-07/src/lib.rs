@@ -5,23 +5,23 @@ use std::rc::Rc;
 
 #[derive(Default)]
 struct LastValueOutput {
-	value: i32,
+	value: i64,
 }
 
 impl ComputerOutput for LastValueOutput {
-	fn output(&mut self, value: i32) {
+	fn output(&mut self, value: i64) {
 		self.value = value;
 	}
 }
 
 struct AmplifierInput {
-	phase_setting: i32,
-	previous_amplifier_signal: i32,
+	phase_setting: i64,
+	previous_amplifier_signal: i64,
 	signal_counter: usize,
 }
 
 impl AmplifierInput {
-	fn new(phase_setting: i32, previous_amplifier_signal: i32) -> Self {
+	fn new(phase_setting: i64, previous_amplifier_signal: i64) -> Self {
 		Self {
 			phase_setting,
 			previous_amplifier_signal,
@@ -31,7 +31,7 @@ impl AmplifierInput {
 }
 
 impl std::iter::Iterator for AmplifierInput {
-	type Item = i32;
+	type Item = i64;
 	fn next(&mut self) -> Option<Self::Item> {
 		self.signal_counter += 1;
 		match self.signal_counter {
@@ -42,7 +42,7 @@ impl std::iter::Iterator for AmplifierInput {
 	}
 }
 
-fn amplify_signal(program: &[i32], amplifier_settings: &[i32], initial_signal: i32) -> i32 {
+fn amplify_signal(program: &[i64], amplifier_settings: &[i64], initial_signal: i64) -> i64 {
 	let mut previous_signal = initial_signal;
 	for amplifier_setting in amplifier_settings {
 		let amplifier_input = AmplifierInput::new(*amplifier_setting, previous_signal);
@@ -54,37 +54,37 @@ fn amplify_signal(program: &[i32], amplifier_settings: &[i32], initial_signal: i
 	previous_signal
 }
 
-fn find_largest_output_signal_using_amplifier<A: Fn(&[i32], &[i32], i32) -> i32>(
-	program: &[i32],
-	amplifier_settings: &[i32],
+fn find_largest_output_signal_using_amplifier<A: Fn(&[i64], &[i64], i64) -> i64>(
+	program: &[i64],
+	amplifier_settings: &[i64],
 	amplifier: A,
-) -> i32 {
+) -> i64 {
 	let outputs = permutations(amplifier_settings).map(|permuted_amplifier_settings| {
 		amplifier(
 			program,
 			&permuted_amplifier_settings
 				.into_iter()
 				.copied()
-				.collect::<Vec<i32>>(),
+				.collect::<Vec<i64>>(),
 			0,
 		)
 	});
 	outputs.max().expect("could not find max output")
 }
 
-pub fn find_largest_output_signal(program: &[i32]) -> i32 {
-	let amplifier_settings = (0..5).collect::<Vec<i32>>();
+pub fn find_largest_output_signal(program: &[i64]) -> i64 {
+	let amplifier_settings = (0..5).collect::<Vec<i64>>();
 	find_largest_output_signal_using_amplifier(program, &amplifier_settings, amplify_signal)
 }
 
 struct AmplifierFeedbackInput {
-	setting: i32,
-	input: Rc<RefCell<i32>>,
+	setting: i64,
+	input: Rc<RefCell<i64>>,
 	use_setting_value: bool,
 }
 
 impl AmplifierFeedbackInput {
-	fn new(setting: i32, shared_input: &Rc<RefCell<i32>>) -> Self {
+	fn new(setting: i64, shared_input: &Rc<RefCell<i64>>) -> Self {
 		Self {
 			setting,
 			input: Rc::clone(shared_input),
@@ -94,7 +94,7 @@ impl AmplifierFeedbackInput {
 }
 
 impl std::iter::Iterator for AmplifierFeedbackInput {
-	type Item = i32;
+	type Item = i64;
 	fn next(&mut self) -> Option<Self::Item> {
 		if self.use_setting_value {
 			self.use_setting_value = false;
@@ -106,11 +106,11 @@ impl std::iter::Iterator for AmplifierFeedbackInput {
 }
 
 struct AmplifierFeedbackOutput {
-	output: Rc<RefCell<Option<i32>>>,
+	output: Rc<RefCell<Option<i64>>>,
 }
 
 impl AmplifierFeedbackOutput {
-	fn new(output: &Rc<RefCell<Option<i32>>>) -> Self {
+	fn new(output: &Rc<RefCell<Option<i64>>>) -> Self {
 		Self {
 			output: Rc::clone(output),
 		}
@@ -118,16 +118,16 @@ impl AmplifierFeedbackOutput {
 }
 
 impl ComputerOutput for AmplifierFeedbackOutput {
-	fn output(&mut self, value: i32) {
+	fn output(&mut self, value: i64) {
 		*self.output.borrow_mut() = Some(value);
 	}
 }
 
 fn amplify_signal_using_feedback(
-	program: &[i32],
-	amplifier_settings: &[i32],
-	initial_signal: i32,
-) -> i32 {
+	program: &[i64],
+	amplifier_settings: &[i64],
+	initial_signal: i64,
+) -> i64 {
 	let mut last_output_value = 0;
 	let shared_input = Rc::new(RefCell::new(initial_signal));
 	let shared_output = Rc::new(RefCell::new(None));
@@ -167,8 +167,8 @@ fn amplify_signal_using_feedback(
 	last_output_value
 }
 
-pub fn find_largest_output_signal_using_feedback(program: &[i32]) -> i32 {
-	let amplifier_settings = (5..10).collect::<Vec<i32>>();
+pub fn find_largest_output_signal_using_feedback(program: &[i64]) -> i64 {
+	let amplifier_settings = (5..10).collect::<Vec<i64>>();
 	find_largest_output_signal_using_amplifier(
 		program,
 		&amplifier_settings,
