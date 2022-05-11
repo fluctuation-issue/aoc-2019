@@ -63,5 +63,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "day-08"
+version = "0.1.0"
+dependencies = [
+ "aoc-utils",
+]
+
+[[package]]
 name = "intcode-computer"
 version = "0.1.0"
