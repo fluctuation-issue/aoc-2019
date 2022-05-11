@@ -7,6 +7,10 @@ name = "aoc-utils"
 version = "0.1.0"
 
 [[package]]
+name = "combinatorics"
+version = "0.1.0"
+
+[[package]]
 name = "day-01"
 version = "0.1.0"
 dependencies = [
@@ -39,6 +43,7 @@ name = "day-05"
 version = "0.1.0"
 dependencies = [
  "aoc-utils",
+ "intcode-computer",
 ]
 
 [[package]]
@@ -47,3 +52,16 @@ version = "0.1.0"
 dependencies = [
  "aoc-utils",
 ]
+
+[[package]]
+name = "day-07"
+version = "0.1.0"
+dependencies = [
+ "aoc-utils",
+ "combinatorics",
+ "intcode-computer",
+]
+
+[[package]]
+name = "intcode-computer"
+version = "0.1.0"

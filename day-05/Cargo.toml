@@ -7,3 +7,4 @@ edition = "2021"
 
 [dependencies]
 aoc-utils = { path="../../aoc-helpers/lib/aoc-utils", version="^0.1.0" }
+intcode-computer = { path="../intcode-computer", version="^0.1.0" }
