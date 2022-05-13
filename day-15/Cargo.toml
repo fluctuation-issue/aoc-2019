@@ -1,0 +1,11 @@
+[package]
+name = "day-15"
+version = "0.1.0"
+edition = "2021"
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[dependencies]
+aoc-utils = { path="../../aoc-helpers/lib/aoc-utils", version="0" }
+intcode-computer = { path="../intcode-computer", version="^0.1.0" }
+path-finding = { path="../../aoc-helpers/lib/path-finding", version="0" }

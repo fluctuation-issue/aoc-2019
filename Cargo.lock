@@ -115,5 +115,25 @@ dependencies = [
 ]
 
 [[package]]
+name = "day-15"
+version = "0.1.0"
+dependencies = [
+ "aoc-utils",
+ "intcode-computer",
+ "path-finding",
+]
+
+[[package]]
 name = "intcode-computer"
+version = "0.1.0"
+
+[[package]]
+name = "path-finding"
+version = "0.1.0"
+dependencies = [
+ "point",
+]
+
+[[package]]
+name = "point"
 version = "0.1.0"
