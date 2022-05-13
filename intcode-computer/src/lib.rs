@@ -32,6 +32,7 @@ pub trait ComputerOutput {
 	fn output(&mut self, value: i64);
 }
 
+#[derive(Clone)]
 pub struct StackOutput {
 	outputs: Vec<i64>,
 }
@@ -56,6 +57,10 @@ impl StackOutput {
 	pub fn get_outputs(&self) -> &Vec<i64> {
 		&self.outputs
 	}
+
+	pub fn clear(&mut self) {
+		self.outputs.clear();
+	}
 }
 
 pub struct Computer<I: std::iter::Iterator<Item = i64>, O: ComputerOutput> {
@@ -64,6 +69,20 @@ pub struct Computer<I: std::iter::Iterator<Item = i64>, O: ComputerOutput> {
 	instruction_pointer: usize,
 	input: I,
 	output: O,
+}
+
+impl<I: std::iter::Iterator<Item = i64> + Clone, O: ComputerOutput + Clone> std::clone::Clone
+	for Computer<I, O>
+{
+	fn clone(&self) -> Self {
+		Self {
+			program: self.program.clone(),
+			relative_base: self.relative_base,
+			instruction_pointer: self.instruction_pointer,
+			input: self.input.clone(),
+			output: self.output.clone(),
+		}
+	}
 }
 
 impl<I: std::iter::Iterator<Item = i64>, O: ComputerOutput> Computer<I, O> {
@@ -77,12 +96,28 @@ impl<I: std::iter::Iterator<Item = i64>, O: ComputerOutput> Computer<I, O> {
 		}
 	}
 
+	pub fn get_memory(&self) -> &[i64] {
+		&self.program
+	}
+
+	pub fn get_instruction_pointer(&self) -> usize {
+		self.instruction_pointer
+	}
+
 	pub fn input(&self) -> &I {
 		&self.input
 	}
 
+	pub fn input_mut(&mut self) -> &mut I {
+		&mut self.input
+	}
+
 	pub fn output(&self) -> &O {
 		&self.output
+	}
+
+	pub fn output_mut(&mut self) -> &mut O {
+		&mut self.output
 	}
 
 	pub fn execute(&mut self) {
@@ -158,6 +193,13 @@ impl<I: std::iter::Iterator<Item = i64>, O: ComputerOutput> Computer<I, O> {
 					as usize,
 			),
 		}
+	}
+
+	pub fn write_memory(&mut self, address: usize, value: i64) {
+		if address + 1 > self.program.len() {
+			self.expand_memory(address + 1);
+		}
+		self.program[address] = value;
 	}
 
 	fn write_value_at_address(
