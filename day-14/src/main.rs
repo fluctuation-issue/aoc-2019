@@ -230,13 +230,16 @@ fn main() -> aoc_utils::Result {
 	let reactions: Vec<Reaction> =
 		aoc_utils::parse::try_load_lines(aoc_utils::input::read_lines()?)?;
 	let ore_required_for_one_fuel = get_minimum_ore_to_produce_one_fuel(&reactions);
-	println!("ORE required: \x1b[34m{}\x1b[0m", ore_required_for_one_fuel);
+	println!(
+		"ORE required: {}",
+		aoc_utils::output::highlight(ore_required_for_one_fuel)
+	);
 
 	let max_fuels_for_one_trillion_ore =
 		get_max_fuels_for_one_trillion_ore(&reactions, ore_required_for_one_fuel);
 	println!(
-		"max fuels for one trillion ore: \x1b[34m{}\x1b[0m",
-		max_fuels_for_one_trillion_ore
+		"max fuels for one trillion ore: {}",
+		aoc_utils::output::highlight(max_fuels_for_one_trillion_ore)
 	);
 
 	Ok(())

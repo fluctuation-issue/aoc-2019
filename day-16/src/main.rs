@@ -75,7 +75,10 @@ fn main() -> aoc_utils::Result {
 		.iter()
 		.filter_map(|digit| char::from_digit(*digit as u32, 10))
 		.collect::<String>();
-	println!("eight digits: \x1b[34m{}\x1b[0m", first_eight_digits);
+	println!(
+		"eight digits: {}",
+		aoc_utils::output::highlight(first_eight_digits)
+	);
 
 	let offset = digits[..7]
 		.iter()
@@ -94,7 +97,10 @@ fn main() -> aoc_utils::Result {
 		.iter()
 		.filter_map(|digit| char::from_digit(*digit as u32, 10))
 		.collect::<String>();
-	println!("eight digits: \x1b[34m{}\x1b[0m", first_eight_digits);
+	println!(
+		"eight digits: {}",
+		aoc_utils::output::highlight(first_eight_digits)
+	);
 
 	Ok(())
 }

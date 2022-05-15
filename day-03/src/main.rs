@@ -129,12 +129,15 @@ fn part_2<M: AsRef<[Movement]>>(wire_movements: &[M]) -> usize {
 fn main() -> aoc_utils::Result {
 	let wire_movements = parse_movements(aoc_utils::input::read_lines()?)?;
 	let closet_intersection = part_1(&wire_movements);
-	println!("instersection at distance: \x1b[34m{}\x1b[0m", closet_intersection);
+	println!(
+		"instersection at distance: {}",
+		aoc_utils::output::highlight(closet_intersection)
+	);
 
 	let combined_time = part_2(&wire_movements);
 	println!(
-		"better intersection requires combined time: \x1b[34m{}\x1b[0m",
-		combined_time
+		"better intersection requires combined time: {}",
+		aoc_utils::output::highlight(combined_time)
 	);
 
 	Ok(())

@@ -141,14 +141,14 @@ fn main() -> aoc_utils::Result {
 
 	let number_of_blocks_initial_state = get_number_of_blocks_initial_state(&program);
 	println!(
-		"number of blocks initial state: \x1b[34m{}\x1b[0m",
-		number_of_blocks_initial_state
+		"number of blocks initial state: {}",
+		aoc_utils::output::highlight(number_of_blocks_initial_state)
 	);
 
 	let score = get_score_after_destroying_all_blocks(&program);
 	println!(
-		"score after destroying all blocks: \x1b[34m{}\x1b[0m",
-		score
+		"score after destroying all blocks: {}",
+		aoc_utils::output::highlight(score)
 	);
 
 	Ok(())

@@ -14,7 +14,10 @@ fn main() -> aoc_utils::Result {
 		.iter()
 		.next()
 		.expect("no outputs for test mode");
-	println!("test BOOST keycode: \x1b[34m{}\x1b[0m", boost_keycode);
+	println!(
+		"test BOOST keycode: {}",
+		aoc_utils::output::highlight(boost_keycode)
+	);
 
 	let mut computer = Computer::new(&program, std::iter::once(2), StackOutput::new());
 	computer.execute();
@@ -24,7 +27,10 @@ fn main() -> aoc_utils::Result {
 		.iter()
 		.next()
 		.expect("no outputs for sensor mode");
-	println!("sensor BOOST keycode: \x1b[34m{}\x1b[0m", boost_keycode);
+	println!(
+		"sensor BOOST keycode: {}",
+		aoc_utils::output::highlight(boost_keycode)
+	);
 	Ok(())
 }
 

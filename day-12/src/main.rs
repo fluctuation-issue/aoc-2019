@@ -292,10 +292,16 @@ fn main() -> aoc_utils::Result {
 
 	let moons_after_thousand_steps = simulate_moons_n_motions(&moons, 1000);
 	let total_system_energy = system_energy(&moons_after_thousand_steps);
-	println!("total system enery: \x1b[34m{}\x1b[0m", total_system_energy);
+	println!(
+		"total system enery: {}",
+		aoc_utils::output::highlight(total_system_energy)
+	);
 
 	let moons_period = identify_moons_period(&moons);
-	println!("moons period: \x1b[34m{}\x1b[0m", moons_period);
+	println!(
+		"moons period: {}",
+		aoc_utils::output::highlight(moons_period)
+	);
 
 	Ok(())
 }

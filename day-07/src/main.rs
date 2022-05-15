@@ -16,14 +16,14 @@ fn main() -> aoc_utils::Result {
 		.collect::<Result<Vec<i64>, std::num::ParseIntError>>()?;
 	let largest_output_signal = find_largest_output_signal(&program);
 	println!(
-		"largest output signal sent to thrusters: \x1b[34m{}\x1b[0m",
-		largest_output_signal
+		"largest output signal sent to thrusters: {}",
+		aoc_utils::output::highlight(largest_output_signal)
 	);
 
 	let largest_output_signal_using_feedback = find_largest_output_signal_using_feedback(&program);
 	println!(
-		"largest output signal sent to thrusters using feedback: \x1b[34m{}\x1b[0m",
-		largest_output_signal_using_feedback
+		"largest output signal sent to thrusters using feedback: {}",
+		aoc_utils::output::highlight(largest_output_signal_using_feedback)
 	);
 
 	Ok(())

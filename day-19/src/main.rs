@@ -247,12 +247,15 @@ fn main() -> aoc_utils::Result {
 
 	let points_affected_by_traction = get_points_affected_by_traction(&scanner, 50);
 	println!(
-		"points affected by traction: \x1b[34m{}\x1b[0m",
-		points_affected_by_traction
+		"points affected by traction: {}",
+		aoc_utils::output::highlight(points_affected_by_traction)
 	);
 
 	let closest_point = find_closest_point_fitting_100_square(&scanner);
-	println!("closest point score: \x1b[34m{}\x1b[0m", closest_point);
+	println!(
+		"closest point score: {}",
+		aoc_utils::output::highlight(closest_point)
+	);
 
 	Ok(())
 }

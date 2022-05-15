@@ -36,8 +36,8 @@ fn main() -> aoc_utils::Result {
 		orbits_count += orbits.len();
 	}
 	println!(
-		"total indirect and direct orbits: \x1b[34m{}\x1b[0m",
-		orbits_count
+		"total indirect and direct orbits: {}",
+		aoc_utils::output::highlight(orbits_count)
 	);
 
 	let you = find_orbits(&all_orbits, String::from("YOU"));
@@ -48,13 +48,14 @@ fn main() -> aoc_utils::Result {
 		.enumerate()
 		.find(|(_, santa_parent)| you.contains(santa_parent))
 		.unwrap();
+	let orbit_changes_required = most_common_parent_index
+		+ you
+			.iter()
+			.position(|planet| planet == most_common_parent)
+			.unwrap();
 	println!(
-		"orbit changes required to go to santa parent planet: \x1b[34m{}\x1b[0m",
-		most_common_parent_index
-			+ you
-				.iter()
-				.position(|planet| planet == most_common_parent)
-				.unwrap()
+		"orbit changes required to go to santa parent planet: {}",
+		aoc_utils::output::highlight(orbit_changes_required)
 	);
 
 	Ok(())

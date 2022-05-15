@@ -71,8 +71,8 @@ fn main() -> aoc_utils::Result {
 				_ => acc,
 			});
 	println!(
-		"number of 1 multiplied by number of 2 in layer with fewest 0: \x1b[34m{}\x1b[0m",
-		ones * twos
+		"number of 1 multiplied by number of 2 in layer with fewest 0: {}",
+		aoc_utils::output::highlight(ones * twos)
 	);
 
 	println!("\n{}", image);

@@ -258,14 +258,14 @@ fn main() -> aoc_utils::Result {
 	let ship_map = map_ship(&program);
 	let shortest_path_length = find_shortest_path_length_to_oxygen(&ship_map);
 	println!(
-		"the shortest path to oxygen is: \x1b[34m{}\x1b[0m",
-		shortest_path_length
+		"the shortest path to oxygen is: {}",
+		aoc_utils::output::highlight(shortest_path_length)
 	);
 
 	let time_to_fill_oxygen = get_time_to_fill_with_oxygen(&ship_map);
 	println!(
-		"minutes to fill oxygen: \x1b[34m{}\x1b[0m",
-		time_to_fill_oxygen
+		"minutes to fill oxygen: {}",
+		aoc_utils::output::highlight(time_to_fill_oxygen)
 	);
 
 	Ok(())

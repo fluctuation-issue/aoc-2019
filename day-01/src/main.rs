@@ -17,12 +17,12 @@ fn main() -> aoc_utils::Result {
 		.map(|line| Ok(line?.parse::<u32>()?))
 		.collect::<aoc_utils::Result<Vec<u32>>>()?;
 	let naive_fuel = compute_required_fuel(&weights, |weight| weight / 3 - 2);
-	println!("fuel needed: \x1b[34m{}\x1b[0m", naive_fuel);
+	println!("fuel needed: {}", aoc_utils::output::highlight(naive_fuel));
 
 	let fuel = compute_required_fuel(&weights, fuel_moving_mass);
 	println!(
-		"fuel needed taking fuel into account: \x1b[34m{}\x1b[0m",
-		fuel
+		"fuel needed taking fuel into account: {}",
+		aoc_utils::output::highlight(fuel)
 	);
 
 	Ok(())

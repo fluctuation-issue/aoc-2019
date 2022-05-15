@@ -179,8 +179,8 @@ fn main() -> aoc_utils::Result {
 		.collect::<Result<Vec<i64>, std::num::ParseIntError>>()?;
 	let robot_visit = robot_draw(&program, false);
 	println!(
-		"different visited locations: \x1b[34m{}\x1b[0m",
-		robot_visit.visited.len(),
+		"different visited locations: {}",
+		aoc_utils::output::highlight(robot_visit.visited.len()),
 	);
 
 	let robot_visit_starting_on_white_panel = robot_draw(&program, true);
@@ -198,7 +198,9 @@ fn main() -> aoc_utils::Result {
 
 	for y in (min_y..=max_y).rev() {
 		for x in min_x..=max_x {
-			let is_white = robot_visit_starting_on_white_panel.white_panels.contains(&(x, y));
+			let is_white = robot_visit_starting_on_white_panel
+				.white_panels
+				.contains(&(x, y));
 			print!("{}", if is_white { '#' } else { '.' });
 		}
 		println!();

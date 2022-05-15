@@ -151,16 +151,17 @@ fn main() -> aoc_utils::Result {
 	let locations = parse_asteroid_locations(aoc_utils::input::read_lines_to_vec()?.iter())?;
 	let (best_location, detected) = find_best_asteroid(&locations);
 	println!(
-		"best location {:?} allow detection of \x1b[34m{}\x1b[0m asteroids",
-		best_location, detected
+		"best location {:?} allow detection of {}",
+		best_location,
+		aoc_utils::output::highlight(detected)
 	);
 
 	let destroyed = destroy_asteroids(best_location, &locations);
 	let target = destroyed[199];
 	println!(
-		"200th destroyed asteroid is at location {:?}: \x1b[34m{}\x1b[0m",
+		"200th destroyed asteroid is at location {:?}: {}",
 		target,
-		target.0 * 100 + target.1
+		aoc_utils::output::highlight(target.0 * 100 + target.1)
 	);
 
 	Ok(())

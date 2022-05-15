@@ -147,8 +147,8 @@ fn main() -> aoc_utils::Result {
 	print_map_with_intersections(width, height, &tiles, &intersections);
 	let intersection_values_sum = get_intersection_values_sum(&intersections);
 	println!(
-		"sum of intersection values: \x1b[34m{}\x1b[0m",
-		intersection_values_sum
+		"sum of intersection values: {}",
+		aoc_utils::output::highlight(intersection_values_sum)
 	);
 
 	let collected_dust = clean_scaffold(
@@ -156,7 +156,10 @@ fn main() -> aoc_utils::Result {
 		"A,B,A,B,C,A,C,A,C,B",
 		["R,12,L,8,L,4,L,4", "L,8,R,6,L,6", "L,8,L,4,R,12,L,6,L,4"],
 	);
-	println!("collected dust: \x1b[34m{}\x1b[0m", collected_dust);
+	println!(
+		"collected dust: {}",
+		aoc_utils::output::highlight(collected_dust)
+	);
 
 	Ok(())
 }

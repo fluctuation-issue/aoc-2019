@@ -62,16 +62,16 @@ fn main() -> aoc_utils::Result {
 		.filter(|n| password_meets_criteria(*n))
 		.count();
 	println!(
-		"passwords meeting criteria: \x1b[34m{}\x1b[0m",
-		passwords_meeting_criteria
+		"passwords meeting criteria: {}",
+		aoc_utils::output::highlight(passwords_meeting_criteria)
 	);
 
 	let passwords_meeting_updated_criteria = range
 		.filter(|n| password_meets_updated_criteria(*n))
 		.count();
 	println!(
-		"passwords meeting updated criteria: \x1b[34m{}\x1b[0m",
-		passwords_meeting_updated_criteria
+		"passwords meeting updated criteria: {}",
+		aoc_utils::output::highlight(passwords_meeting_updated_criteria)
 	);
 
 	Ok(())
@@ -79,7 +79,9 @@ fn main() -> aoc_utils::Result {
 
 #[cfg(test)]
 mod tests {
-	use super::{get_digits, has_pair, is_not_in_decreasing_order, password_meets_updated_criteria};
+	use super::{
+		get_digits, has_pair, is_not_in_decreasing_order, password_meets_updated_criteria,
+	};
 
 	#[test]
 	fn test_get_digits() {

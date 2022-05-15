@@ -34,12 +34,18 @@ fn main() -> aoc_utils::Result {
 		.collect::<Result<Vec<i32>, std::num::ParseIntError>>()?;
 
 	let program_output = run_program(&instructions, 12, 2);
-	println!("value at position 0: \x1b[34m{}\x1b[0m", program_output);
+	println!(
+		"value at position 0: {}",
+		aoc_utils::output::highlight(program_output)
+	);
 
 	for a in 0..100 {
 		for b in 0..100 {
 			if run_program(&instructions, a, b) == 19690720 {
-				println!("noun and verb: \x1b[34m{}\x1b[0m", 100 * a + b);
+				println!(
+					"noun and verb: {}",
+					aoc_utils::output::highlight(100 * a + b)
+				);
 			}
 		}
 	}

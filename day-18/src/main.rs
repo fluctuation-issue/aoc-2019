@@ -177,12 +177,12 @@ fn main() -> aoc_utils::Result {
 	let path_cost_four_robots = collect_all_keys_four_robots(map);
 
 	println!(
-		"min path to collect all keys costs: \x1b[34m{}\x1b[0m",
-		path_cost
+		"min path to collect all keys costs: {}",
+		aoc_utils::output::highlight(path_cost)
 	);
 	println!(
-		"min path to collect all keys costs with four robots: \x1b[34m{}\x1b[0m",
-		path_cost_four_robots
+		"min path to collect all keys costs with four robots: {}",
+		aoc_utils::output::highlight(path_cost_four_robots)
 	);
 
 	Ok(())

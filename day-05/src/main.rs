@@ -28,16 +28,16 @@ fn main() -> aoc_utils::Result {
 	let mut computer = Computer::new(&program, std::iter::repeat(1), last_output_value);
 	computer.execute();
 	println!(
-		"diagnostic code is: \x1b[34m{}\x1b[0m",
-		computer.output().value
+		"diagnostic code is: {}",
+		aoc_utils::output::highlight(computer.output().value)
 	);
 
 	let last_output_value = LastOutputValue { value: 0 };
 	let mut computer = Computer::new(&program, std::iter::repeat(5), last_output_value);
 	computer.execute();
 	println!(
-		"diagnostic code using air conditioner is: \x1b[34m{}\x1b[0m",
-		computer.output().value
+		"diagnostic code using air conditioner is: {}",
+		aoc_utils::output::highlight(computer.output().value)
 	);
 
 	Ok(())
