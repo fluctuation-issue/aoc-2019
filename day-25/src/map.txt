@@ -1,0 +1,23 @@
+                                                                                                                                Navigation -------- Engineering
+                                                                                                                                [candy cane]
+                                                                                                                                  |
+                                                                                                                                  |
+                             Hot Chocolate Fountain --------------------------------------------------------------------------- Hull Breach
+                             [mutex]                                                                                              |
+                               |                                                                                                  |
+                               |                                                                                                  |
+                               |                                                                                                  |
+                               |                             Warp Drive Maintenance -- Stables        Kitchen                     |
+                               |                             [molten lava]             [photons]      [escape pod]                |
+                               |                               |                           |              |                       |
+                               | Pressure Sensitive Floor -- Security checkpoint           |              |                       |
+                               |                                                           |              |                       |
+                               |                                                           |              |                       |
+                             Crew Quarters ------------------------------------------- Science Lab -- Holodeck                  Sick Bay
+                               |                                                       [cake]         [giant electromagnet]     [fuel cell]
+                               |                                                                                                  |
+Hallway -------------------- Corridor ------- Git Wrapping Center                                                               Storage
+[dehydrated water]           [coin]           [infinite loop]                                                                   [manifold]
+  |
+Passages
+[prime number]
