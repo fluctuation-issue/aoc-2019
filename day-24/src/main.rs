@@ -1,8 +1,8 @@
 use path_finding::map_2d::{
 	generator::{
-		AndNeighbourRule, EqualKindNeighbourRule, MapGenerator, MaxKindNeighbourRule,
-		MinKindNeighbourRule, NeighbourMode, NewTileNeighboursChooser, OrNeighbourRule,
-		SizePreservation,
+		AndNeighbourRule, EdgeNeighboursSelector, EqualKindNeighbourRule, MapGenerator,
+		MaxKindNeighbourRule, MinKindNeighbourRule, NewTileNeighboursChooser, OrNeighbourRule,
+		SizePreservation, NeighbourRulesBuildable
 	},
 	neighbours::get_edge_neighbours_usize,
 	Map, Point,
@@ -61,7 +61,7 @@ fn get_biodiversity_rating(map: &Map<Bug>) -> usize {
 }
 
 fn find_first_layout_appearing_twice(map: &Map<Bug>) -> Map<Bug> {
-	let new_tile_chooser = NewTileNeighboursChooser::new(NeighbourMode::Edge)
+	let new_tile_chooser = NewTileNeighboursChooser::new(EdgeNeighboursSelector)
 		.adding_rule(
 			Bug(true),
 			Bug(false),
@@ -384,6 +384,3 @@ fn main() -> aoc_utils::Result {
 
 	Ok(())
 }
-
-#[cfg(test)]
-mod tests {}
