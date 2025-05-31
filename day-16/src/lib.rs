@@ -65,9 +65,9 @@ impl std::iter::Iterator for FlawedFrequencyTransmission {
 impl FlawedFrequencyTransmission {
 	pub fn new(digits: &[i32], repeat_pattern: &[i32]) -> Self {
 		Self {
-			digits: digits.iter().copied().collect(),
+			digits: digits.to_vec(),
 			repeat_pattern: RepeatingPattern {
-				values: repeat_pattern.iter().copied().collect(),
+				values: repeat_pattern.to_vec(),
 			},
 			buffer: vec![0; digits.len()],
 			use_buffer_as_target: true,

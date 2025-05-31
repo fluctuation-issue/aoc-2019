@@ -90,7 +90,7 @@ fn main() -> aoc_utils::Result {
 		.take(length)
 		.collect::<Vec<i32>>();
 	for step in 1..=100 {
-		println!("step: {}", step);
+		eprintln!("step: {}", step);
 		crate::fft(&mut digits, &[0, 1, 0, -1]);
 	}
 	let first_eight_digits = digits[offset..offset + 8]
