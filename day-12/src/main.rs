@@ -161,7 +161,7 @@ fn system_energy(moons: &[Moon]) -> i32 {
 }
 
 fn simulate_moons_n_motions(moons: &[Moon], n: usize) -> Vec<Moon> {
-	let mut moons = moons.iter().copied().collect::<Vec<Moon>>();
+	let mut moons = moons.to_vec();
 	for _ in 0..n {
 		simulate_moons_motion(&mut moons);
 	}
