@@ -29,7 +29,7 @@ fn part_1(program: &[i64]) -> aoc_utils::Result<()> {
 }
 
 fn part_2(program: &[i64]) -> aoc_utils::Result<()> {
-	let collected_dust = clean_scaffold(program);
+	let collected_dust = clean_scaffold(program)?;
 	println!(
 		"collected dust: {}",
 		aoc_utils::output::highlight(collected_dust)

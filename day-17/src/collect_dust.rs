@@ -1,21 +1,31 @@
 use intcode_computer::{Computer, StackOutput};
 
-pub fn clean_scaffold(program: &[i64], main_routine: &str, movement_functions: [&str; 3]) -> i64 {
-	let input_instructions = format!(
-		"{}\n{}\n{}\n{}\nn\n",
-		main_routine, movement_functions[0], movement_functions[1], movement_functions[2]
-	);
+use super::{find_intersections_map, retrieve_map};
+
+mod clean_path;
+
+pub fn clean_scaffold(program: &[i64]) -> aoc_utils::Result<i64> {
+	let map = retrieve_map(program)?;
+	let intersections_map = find_intersections_map(&map);
+	let candidate_paths = clean_path::get_clean_paths(&intersections_map);
+
+    for path in candidate_paths {
+        let path = path.iter().map(|movement_instruction| movement_instruction.to_string()).collect::<Vec<String>>();
+        println!("{}", path.join(","));
+    }
+
+	let instructions = std::iter::repeat_n('A', 256).collect::<String>();
 	let mut computer = Computer::new(
 		program,
 		AsciiInput {
-			input: &input_instructions,
+			input: &instructions,
 			index: 0,
 		},
 		StackOutput::default(),
 	);
 	computer.write_memory(0, 2);
 	computer.execute();
-	*computer.output().get_outputs().last().unwrap()
+	Ok(*computer.output().get_outputs().last().unwrap())
 }
 
 struct AsciiInput<'a> {

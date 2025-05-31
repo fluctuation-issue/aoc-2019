@@ -71,12 +71,8 @@ pub fn get_intersection_values_sum(map: &Map<IntersectionTile>) -> usize {
 		.sum::<usize>()
 }
 
-pub fn clean_scaffold(program: &[i64]) -> i64 {
-	collect_dust::clean_scaffold(
-		program,
-		"A,B,A,B,C,A,C,A,C,B",
-		["R,12,L,8,L,4,L,4", "L,8,R,6,L,6", "L,8,L,4,R,12,L,6,L,4"],
-	)
+pub fn clean_scaffold(program: &[i64]) -> aoc_utils::Result<i64> {
+	collect_dust::clean_scaffold(program)
 }
 
 impl std::fmt::Display for Tile {
