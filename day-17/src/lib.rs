@@ -1,6 +1,7 @@
-use std::collections::HashSet;
-
 use intcode_computer::{Computer, StackOutput};
+use path_finding::map_2d::{EdgeNeighboursIndexesProvider, Map, ParseTileError, Point};
+
+mod collect_dust;
 
 #[derive(Copy, Clone)]
 pub enum Tile {
@@ -18,144 +19,136 @@ pub enum RobotTile {
 	Lost,
 }
 
-pub fn find_intersections(tiles: &[Tile], width: usize, height: usize) -> HashSet<(usize, usize)> {
-	let mut result = HashSet::new();
-	for y in 1..height - 1 {
-		for x in 1..width - 1 {
-			let coordinates = [(x, y), (x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)];
-
-			let is_intersection = coordinates
-				.into_iter()
-				.all(|position| matches!(tiles[position.0 + position.1 * width], Tile::Scaffold));
-			if is_intersection {
-				result.insert((x, y));
-			}
-		}
-	}
-	result
+#[derive(Copy, Clone)]
+pub enum IntersectionTile {
+	Tile(Tile),
+	IntersectionScaffold,
 }
 
-pub fn retrieve_map(program: &[i64]) -> (usize, usize, Vec<Tile>) {
+pub fn retrieve_map(program: &[i64]) -> Result<Map<Tile>, ParseTileError> {
 	let mut computer = Computer::new(program, std::iter::empty(), StackOutput::default());
 	computer.execute();
 
-	let mut map_string = String::new();
-	for value in computer
+	let map_string = computer
 		.output()
 		.get_outputs()
 		.iter()
 		.map(|value| *value as u8 as char)
-	{
-		map_string.push(value);
-	}
+		.collect::<String>();
 
-	parse_map(&map_string)
+	Map::try_from_string_with_default(&map_string, Tile::default())
 }
 
-pub fn print_map_with_intersections<W: std::io::Write>(
-	mut writer: W,
-	width: usize,
-	height: usize,
-	tiles: &[Tile],
-	intersections: &HashSet<(usize, usize)>,
-) -> std::io::Result<()> {
-	for y in 0..height {
-		for x in 0..width {
-			let output = if intersections.contains(&(x, y)) {
-				'O'
+pub fn find_intersections_map(map: &Map<Tile>) -> Map<IntersectionTile> {
+	fn is_intersection(map: &Map<Tile>, point: Point<usize>) -> bool {
+		let are_neighbours_scaffhold = map
+			.make_checked_indexes_provider(EdgeNeighboursIndexesProvider::new(point))
+			.all(|neighbour| matches!(map[neighbour], Tile::Scaffold));
+		matches!(map[point], Tile::Scaffold) && are_neighbours_scaffhold
+	}
+	let intersection_tiles = map
+		.enumerated_tiles()
+		.map(|traversed_tile| {
+			if is_intersection(map, traversed_tile.position) {
+				IntersectionTile::IntersectionScaffold
 			} else {
-				get_tile_letter(tiles[x + y * width])
-			};
-			write!(writer, "{}", output)?;
-		}
-		writeln!(writer)?;
-	}
-	Ok(())
+				IntersectionTile::Tile(*traversed_tile.tile)
+			}
+		})
+		.collect::<Vec<_>>();
+	Map::new(intersection_tiles, map.width())
 }
 
-pub fn get_intersection_values_sum(intersections: &HashSet<(usize, usize)>) -> usize {
-	intersections
-		.iter()
-		.map(|position| position.0 * position.1)
+pub fn get_intersection_values_sum(map: &Map<IntersectionTile>) -> usize {
+	map.enumerated_tiles()
+		.map(|traversed_tile| {
+			if matches!(traversed_tile.tile, IntersectionTile::IntersectionScaffold) {
+				traversed_tile.position.x * traversed_tile.position.y
+			} else {
+				0
+			}
+		})
 		.sum::<usize>()
 }
 
-pub fn clean_scaffold(program: &[i64], main_routine: &str, movement_functions: [&str; 3]) -> i64 {
-	let input_instructions = format!(
-		"{}\n{}\n{}\n{}\nn\n",
-		main_routine, movement_functions[0], movement_functions[1], movement_functions[2]
-	);
-	let mut computer = Computer::new(
+pub fn clean_scaffold(program: &[i64]) -> i64 {
+	collect_dust::clean_scaffold(
 		program,
-		AsciiInput {
-			input: &input_instructions,
-			index: 0,
-		},
-		StackOutput::default(),
-	);
-	computer.write_memory(0, 2);
-	computer.execute();
-	*computer.output().get_outputs().last().unwrap()
+		"A,B,A,B,C,A,C,A,C,B",
+		["R,12,L,8,L,4,L,4", "L,8,R,6,L,6", "L,8,L,4,R,12,L,6,L,4"],
+	)
 }
 
-fn parse_map(string: &str) -> (usize, usize, Vec<Tile>) {
-	let mut width = 0;
-	let mut rows = Vec::new();
-	for line in string.split('\n') {
-		width = std::cmp::max(width, line.len());
-		rows.push(
-			line.chars()
-				.filter_map(|character| match character {
-					'.' => Some(Tile::Empty),
-					'#' => Some(Tile::Scaffold),
-					'^' => Some(Tile::Robot(RobotTile::Up)),
-					'<' => Some(Tile::Robot(RobotTile::Left)),
-					'>' => Some(Tile::Robot(RobotTile::Right)),
-					'v' => Some(Tile::Robot(RobotTile::Down)),
-					_ => None,
-				})
-				.collect::<Vec<Tile>>(),
-		);
+impl std::fmt::Display for Tile {
+	fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+		write!(f, "{}", char::from(self))
 	}
+}
 
-	let height = rows.len();
-	let mut tiles = vec![Tile::Empty; width * height];
-	for (y, row) in rows.into_iter().enumerate() {
-		for (x, tile) in row.into_iter().enumerate() {
-			tiles[x + y * width] = tile;
-		}
+impl Default for Tile {
+	fn default() -> Self {
+		Self::Empty
 	}
-	(width, height, tiles)
 }
 
-struct AsciiInput<'a> {
-	input: &'a str,
-	index: usize,
-}
-
-impl<'a> std::iter::Iterator for AsciiInput<'a> {
-	type Item = i64;
-	fn next(&mut self) -> Option<Self::Item> {
-		if self.index + 1 > self.input.len() {
-			None
-		} else {
-			let character = self.input.chars().nth(self.index).unwrap();
-			self.index += 1;
-			Some(character as u8 as i64)
+impl From<&Tile> for char {
+	fn from(tile: &Tile) -> char {
+		match tile {
+			Tile::Empty => '.',
+			Tile::Scaffold => '#',
+			Tile::Robot(robot_tile) => char::from(robot_tile),
 		}
 	}
 }
 
-fn get_tile_letter(tile: Tile) -> char {
-	match tile {
-		Tile::Empty => '.',
-		Tile::Scaffold => '#',
-		Tile::Robot(robot_tile) => match robot_tile {
+impl TryFrom<char> for Tile {
+	type Error = ParseTileError;
+	fn try_from(letter: char) -> Result<Self, Self::Error> {
+		match letter {
+			'.' => Ok(Self::Empty),
+			'#' => Ok(Self::Scaffold),
+			_ => Ok(Self::Robot(RobotTile::try_from(letter)?)),
+		}
+	}
+}
+
+impl From<&RobotTile> for char {
+	fn from(robot_tile: &RobotTile) -> char {
+		match robot_tile {
 			RobotTile::Up => '^',
 			RobotTile::Down => 'v',
 			RobotTile::Right => '>',
 			RobotTile::Left => '<',
 			RobotTile::Lost => 'X',
-		},
+		}
+	}
+}
+
+impl TryFrom<char> for RobotTile {
+	type Error = ParseTileError;
+	fn try_from(letter: char) -> Result<Self, Self::Error> {
+		match letter {
+			'^' => Ok(Self::Up),
+			'v' => Ok(Self::Down),
+			'>' => Ok(Self::Right),
+			'<' => Ok(Self::Left),
+			'X' => Ok(Self::Lost),
+			_ => Err(ParseTileError::UnknownTileCharacter(letter)),
+		}
+	}
+}
+
+impl std::fmt::Display for IntersectionTile {
+	fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+		write!(f, "{}", char::from(self))
+	}
+}
+
+impl From<&IntersectionTile> for char {
+	fn from(intersection_tile: &IntersectionTile) -> char {
+		match intersection_tile {
+			IntersectionTile::IntersectionScaffold => 'O',
+			IntersectionTile::Tile(tile) => char::from(tile),
+		}
 	}
 }

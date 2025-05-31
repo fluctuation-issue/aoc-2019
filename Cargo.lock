@@ -143,6 +143,7 @@ version = "0.1.0"
 dependencies = [
  "aoc-utils",
  "intcode-computer",
+ "path-finding",
 ]
 
 [[package]]
