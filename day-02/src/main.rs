@@ -1,6 +1,6 @@
 fn run_program(instructions: &[i32], a: i32, b: i32) -> i32 {
 	let mut index = 0;
-	let mut program = instructions.iter().copied().collect::<Vec<i32>>();
+	let mut program = instructions.to_vec();
 	program[1] = a;
 	program[2] = b;
 	while index < program.len() {
