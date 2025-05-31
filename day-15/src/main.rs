@@ -1,7 +1,7 @@
 use std::collections::{HashMap, HashSet};
 
 use intcode_computer::{Computer, StackOutput};
-use path_finding::map_2d::Point;
+use path_finding::map_2d::{EdgeNeighboursIndexesProvider, Point};
 
 #[derive(Copy, Clone)]
 enum Direction {
@@ -138,17 +138,15 @@ fn find_shortest_path_length_to_oxygen(ship_map: &ShipMap) -> usize {
 	);
 
 	let shortest_path = path_finding::map_2d::shortest_path::dijkstra(
-		|position| {
-			path_finding::map_2d::neighbours::get_edge_neighbours_i32(*position).filter(
-				|position| {
-					!ship_map
-						.walls
-						.contains(&(position.x + min_x, position.y + min_y))
-				},
-			)
+		|&position| {
+			EdgeNeighboursIndexesProvider::new(position).filter(|position| {
+				!ship_map
+					.walls
+					.contains(&(position.x as i32 + min_x, position.y as i32 + min_y))
+			})
 		},
-		Point::new(-min_x, -min_y),
-		oxygen_position,
+		Point::new(min_x.unsigned_abs() as usize, min_y.unsigned_abs() as usize),
+		Point::new(oxygen_position.x as usize, oxygen_position.y as usize),
 	)
 	.expect("did not find shortest path");
 
@@ -160,7 +158,7 @@ fn find_shortest_path_length_to_oxygen(ship_map: &ShipMap) -> usize {
 				"O"
 			} else if ship_map.walls.contains(&(x, y)) {
 				"#"
-			} else if shortest_path.contains(&Point::new(x - min_x, y - min_y)) {
+			} else if shortest_path.contains(&Point::new((x - min_x) as usize, (y - min_y) as usize)) {
 				"\x1b[41m \x1b[0m"
 			} else {
 				" "
@@ -180,8 +178,11 @@ fn get_new_oxygen_generation(
 ) -> HashSet<Point<i32>> {
 	let new_oxygen_generation = last_oxygen_generation
 		.iter()
-		.map(|position| path_finding::map_2d::neighbours::get_edge_neighbours_i32(*position))
-		.flatten()
+		.flat_map(|&position| {
+            let center = Point::new(position.x as usize, position.y as usize);
+            EdgeNeighboursIndexesProvider::new(center)
+                .map(|point| Point::new(point.x as i32, point.y as i32))
+        })
 		.collect::<HashSet<_>>();
 	new_oxygen_generation
 		.intersection(empty_cases)
@@ -195,7 +196,6 @@ fn get_time_to_fill_with_oxygen(ship_map: &ShipMap) -> i32 {
 	let mut empty_cases = ship_map
 		.empty_cases
 		.iter()
-		.filter(|position| position.0 != 0 || position.1 != 1)
 		.map(|position| Point::new(position.0 - min_x, position.1 - min_y))
 		.collect::<HashSet<_>>();
 	let (width, height) = (max_x - min_x + 1, max_y - min_y + 1);
