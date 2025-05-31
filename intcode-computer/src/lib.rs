@@ -88,7 +88,7 @@ impl<I: std::iter::Iterator<Item = i64> + Clone, O: ComputerOutput + Clone> std:
 impl<I: std::iter::Iterator<Item = i64>, O: ComputerOutput> Computer<I, O> {
 	pub fn new(program: &[i64], input: I, output: O) -> Self {
 		Self {
-			program: program.iter().copied().collect(),
+			program: program.to_vec(),
 			relative_base: 0,
 			instruction_pointer: 0,
 			input,
