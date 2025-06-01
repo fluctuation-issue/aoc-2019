@@ -99,7 +99,7 @@ fn move_area(
 	width: usize,
 	height: usize,
 	offset: &mut (usize, usize),
-	area: &mut Vec<bool>,
+	area: &mut [bool],
 	current_points_count_in_beam: &mut usize,
 ) {
 	let points_count_first_row_in_beam = get_points_affected_by_traction_in_area(&area[..width]);
