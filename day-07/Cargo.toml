@@ -6,4 +6,4 @@ edition = "2024"
 [dependencies]
 aoc-utils = { workspace = true }
 combinatorics = { workspace = true }
-intcode-computer = { path="../intcode-computer", version="^0.1.0" }
+intcode-computer = { version = "0", path = "../intcode-computer" }

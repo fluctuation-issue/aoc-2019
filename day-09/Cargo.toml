@@ -5,4 +5,4 @@ edition = "2024"
 
 [dependencies]
 aoc-utils = { workspace = true }
-intcode-computer = { version="0", path="../intcode-computer" }
+intcode-computer = { version = "0", path = "../intcode-computer" }
