@@ -48,7 +48,7 @@ fn find_shortest_path_to_collect_all_keys_several_robots(
 	let initial_state = KeyCollectStateSeveralRobots {
 		cost: 0,
 		opened_doors: DoorsOpened::from_opened_doors(std::iter::empty()),
-		positions: starts.iter().copied().collect(),
+		positions: starts.to_vec(),
 	};
 	heap.push(initial_state);
 

@@ -1,6 +1,6 @@
 use std::collections::{HashMap, HashSet};
 
-use path_finding::map_2d::{Map, Point};
+use path_finding::map_2d::{EdgeNeighboursIndexesProvider, Map, Point};
 
 pub mod bitfield;
 pub use bitfield::DoorsOpened;
@@ -50,8 +50,8 @@ impl std::convert::TryFrom<char> for Tile {
 			'@' => Ok(Self::Start),
 			'#' => Ok(Self::Wall),
 			'.' => Ok(Self::Empty),
-			_ if ('a'..='z').contains(&character) => Ok(Self::Key(character)),
-			_ if ('A'..='Z').contains(&character) => Ok(Self::Door(
+			_ if character.is_ascii_lowercase() => Ok(Self::Key(character)),
+			_ if character.is_ascii_uppercase() => Ok(Self::Door(
 				character
 					.to_lowercase()
 					.collect::<String>()
@@ -104,14 +104,10 @@ impl PathsCache {
 			start: to,
 			end: from,
 		};
-		let shortest_path = match self
+		let shortest_path = self
 			.shortest_paths
 			.get(&key)
-			.or_else(|| self.shortest_paths.get(&swapped_key))
-		{
-			Some(path) => path,
-			None => return None,
-		};
+			.or_else(|| self.shortest_paths.get(&swapped_key))?;
 		if shortest_path.required_doors.is_empty() {
 			Some(shortest_path.cost)
 		} else {
@@ -166,17 +162,14 @@ fn get_shortest_path_between(
 	start: &Point<usize>,
 	end: &Point<usize>,
 ) -> Option<(ShortestPathKey, ShortestPathValue)> {
-	let shortest_path = match path_finding::map_2d::shortest_path::dijkstra(
+	let shortest_path = path_finding::map_2d::shortest_path::dijkstra(
 		|current_position| {
-			path_finding::map_2d::neighbours::get_edge_neighbours_usize(*current_position)
+			map.make_checked_indexes_provider(EdgeNeighboursIndexesProvider::new(*current_position))
 				.filter(|neighbour| !matches!(map.get_tile(neighbour.x, neighbour.y), Tile::Wall))
 		},
 		*start,
 		*end,
-	) {
-		Some(path) => path,
-		None => return None,
-	};
+	)?;
 
 	let doors_required_opened =
 		shortest_path
@@ -257,12 +250,14 @@ fn complete_paths_cache_with_doors_opened_combinations(
 
 			let new_path = path_finding::map_2d::shortest_path::dijkstra(
 				|current_position| {
-					path_finding::map_2d::neighbours::get_edge_neighbours_usize(*current_position)
-						.filter(|neighbour| match map.get_tile(neighbour.x, neighbour.y) {
-							Tile::Wall => false,
-							Tile::Door(door) => new_doors_opened.is_opened(*door),
-							_ => true,
-						})
+					map.make_checked_indexes_provider(EdgeNeighboursIndexesProvider::new(
+						*current_position,
+					))
+					.filter(|neighbour| match map.get_tile(neighbour.x, neighbour.y) {
+						Tile::Wall => false,
+						Tile::Door(door) => new_doors_opened.is_opened(*door),
+						_ => true,
+					})
 				},
 				positions.start,
 				positions.end,
