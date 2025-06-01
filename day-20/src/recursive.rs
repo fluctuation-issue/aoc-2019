@@ -1,4 +1,4 @@
-use path_finding::map_2d::{neighbours::get_edge_neighbours_usize, Point};
+use path_finding::map_2d::{EdgeNeighboursIndexesProvider, Point};
 
 use super::{Map, Tile};
 
@@ -72,7 +72,7 @@ fn get_shortest_path(map: &Map) -> Option<Vec<Point<usize>>> {
 			heap.len()
 		);
 
-		let neighbours = get_edge_neighbours_usize(position).collect::<Vec<_>>();
+		let neighbours = EdgeNeighboursIndexesProvider::new(position).collect::<Vec<_>>();
 		for neighbour in neighbours {
 			let mut recursion_level = state.recursion_level;
 			let neighbour = match map.tiles[neighbour.x + neighbour.y * map.width] {

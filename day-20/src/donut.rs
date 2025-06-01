@@ -1,11 +1,11 @@
-use path_finding::map_2d::{neighbours::get_edge_neighbours_usize, shortest_path::dijkstra, Point};
+use path_finding::map_2d::{EdgeNeighboursIndexesProvider, shortest_path::dijkstra, Point};
 
 use super::{Map, Tile};
 
 fn get_shortest_path(map: &Map) -> Option<Vec<Point<usize>>> {
 	dijkstra(
 		|current_point| {
-			get_edge_neighbours_usize(*current_point).filter_map(|neighbour| {
+			EdgeNeighboursIndexesProvider::new(*current_point).filter_map(|neighbour| {
 				match map.tiles[neighbour.x + neighbour.y * map.width] {
 					Tile::OpenPassage => Some(neighbour),
 					Tile::Portal(_) => {

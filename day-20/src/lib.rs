@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use path_finding::map_2d::{neighbours::get_edge_neighbours_usize, Point};
+use path_finding::map_2d::{EdgeNeighboursIndexesProvider, Point};
 
 pub mod donut;
 pub mod recursive;
@@ -141,7 +141,7 @@ fn load_gates(width: usize, height: usize, tiles: &[Tile]) -> LoadedGates {
 				format!("{}{}", pair.1 .0, pair.0 .0)
 			}
 		};
-		let (portal_entrance, portal_exit) = get_edge_neighbours_usize(pair.0 .1)
+		let (portal_entrance, portal_exit) = EdgeNeighboursIndexesProvider::new(pair.0 .1)
 			.find_map(|position| {
 				if matches!(tiles[position.x + position.y * width], Tile::OpenPassage) {
 					Some((pair.0 .1, position))
@@ -150,7 +150,7 @@ fn load_gates(width: usize, height: usize, tiles: &[Tile]) -> LoadedGates {
 				}
 			})
 			.or_else(|| {
-				get_edge_neighbours_usize(pair.1 .1).find_map(|position| {
+				EdgeNeighboursIndexesProvider::new(pair.1 .1).find_map(|position| {
 					if matches!(tiles[position.x + position.y * width], Tile::OpenPassage) {
 						Some((pair.1 .1, position))
 					} else {
@@ -181,12 +181,11 @@ fn load_gates(width: usize, height: usize, tiles: &[Tile]) -> LoadedGates {
 
 	let gates = gates
 		.values()
-		.map(|(a, b)| {
+		.flat_map(|(a, b)| {
 			let ((entrance_a, exit_a), (entrance_b, exit_b)) =
 				a.zip(*b).expect("could not connect gates");
 			vec![(entrance_a, exit_b), (entrance_b, exit_a)]
 		})
-		.flatten()
 		.collect::<HashMap<_, _>>();
 
 	LoadedGates {
