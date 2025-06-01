@@ -125,10 +125,7 @@ fn command_if_ok(line: &str) -> Option<Command> {
 		"i" | "inv" | "inventory" => Some(Command::ListInventory),
 		_ => {
 			let mut words = line.split_whitespace();
-			let next_word = match words.next() {
-				Some(word) => word,
-				None => return None,
-			};
+			let next_word = words.next()?;
 			match next_word {
 				"drop" => {
 					let item = words.collect::<Vec<&str>>().join(" ");
