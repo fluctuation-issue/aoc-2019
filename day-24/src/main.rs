@@ -4,7 +4,7 @@ use path_finding::map_2d::{
 		MaxKindNeighbourRule, MinKindNeighbourRule, NewTileNeighboursChooser, OrNeighbourRule,
 		SizePreservation, NeighbourRulesBuildable
 	},
-	neighbours::get_edge_neighbours_usize,
+	EdgeNeighboursIndexesProvider,
 	Map, Point,
 };
 
@@ -231,7 +231,7 @@ impl RecursiveGrid {
 		x: usize,
 		y: usize,
 	) -> Vec<(i32, Point<usize>)> {
-		get_edge_neighbours_usize(Point::new(x, y))
+		EdgeNeighboursIndexesProvider::new(Point::new(x, y))
 			.filter(|point| {
 				point != &self.recursive_position && point.x < self.width && point.y < self.height
 			})
