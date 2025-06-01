@@ -99,7 +99,7 @@ impl CardsDeck {
 	}
 
 	fn deal(&mut self, increment: u32) {
-		let mut buffer = self.cards[1..].iter().copied().collect::<Vec<_>>();
+		let mut buffer = self.cards[1..].to_vec();
 		let mut position = 0;
 		while !buffer.is_empty() {
 			position += increment as usize;
